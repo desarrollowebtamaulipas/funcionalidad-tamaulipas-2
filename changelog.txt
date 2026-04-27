@@ -1,0 +1,235 @@
+Funcionalidad Tamaulipas 2.0 — Changelog
+========================================
+
+Versión 2.2.8 — 2026-04-27
+---------------------------
+- Insertor: se oculta temporalmente el shortcode Grupo de Botones
+  ([button-group]) del catálogo; la definición se conserva comentada
+  en el JS para reactivarse cuando sea necesario.
+
+Versión 2.2.7 — 2026-04-27
+---------------------------
+- Insertor: se agrega propiedad htmlContent en shortcodes cuyo contenido
+  es HTML real (table, datatable). Al insertar, las líneas que son tags
+  HTML (<table>, <thead>, etc.) se envían sin envolver en <p>, mientras
+  que las líneas de shortcode ([table], [/table]) sí llevan <p>. Esto
+  elimina el salto de párrafo extra que aparecía entre [table] y <table>
+  por el HTML inválido de <p><table>...</p>.
+- Table y DataTable: el ejemplo insertado incluye <thead> explícito con
+  <th> y dos filas de <tbody>, con 3 columnas para mayor claridad.
+
+Versión 2.2.6 — 2026-04-27
+---------------------------
+- DataTable: se corrige "Cannot read 'defaults'" cargando el core de
+  DataTables (dataTables.min.js) como script separado con su propio handle
+  'datatables-core'. La integración BS5 (dataTables.bootstrap5.min.js) se
+  declara dependiente del core, garantizando el orden correcto de carga.
+  El paquete datatables.net-bs5 de jsDelivr no incluye el core.
+- DataTable: se migra el script de inicialización de un inline heredoc PHP
+  a un archivo externo (admin/datatable-init.js) para evitar el SyntaxError
+  causado por caracteres especiales (em dash, acentos) en el heredoc.
+- DataTable: se eliminan caracteres no-ASCII de los mensajes de consola en
+  el script de inicialización.
+
+Versión 2.2.5 — 2026-04-27
+---------------------------
+- DataTable: se cambia el CDN de datatables.net a jsDelivr
+  (datatables.net-bs5@2) para mayor confiabilidad en entornos locales.
+- DataTable: se elimina 'responsive: true' del dtConfig ya que requería
+  la extensión Responsive cargada por separado; sin ella lanzaba un error
+  silencioso que impedía la inicialización.
+- DataTable: se cambia 'new DataTable()' por '$(el).DataTable()' (API jQuery
+  plugin), más compatible y disponible en la variante BS5 de jsDelivr.
+- DataTable: se agrega typeof $.fn.DataTable check al inicio del script;
+  si el CDN no cargó, muestra un aviso visible en el front y loguea en
+  consola, en lugar de fallar silenciosamente.
+- DataTable: se migra la URL del archivo de idioma español a jsDelivr.
+- Insertor: al seleccionar un archivo en la biblioteca para el campo CSV,
+  se valida que la extensión sea .csv; si se escoge una imagen o un PDF
+  se muestra un alerta y se cancela la inserción sin cerrar el modal.
+
+Versión 2.2.4 — 2026-04-27
+---------------------------
+- Insertor: se corrige que el campo CSV del DataTable abría la biblioteca
+  filtrada a PDFs. El botón de biblioteca usaba '|| application/pdf' como
+  fallback, que sobreescribía el mediaType vacío del campo CSV. Se cambia
+  a comparación con undefined para distinguir "sin tipo" (sin filtro) de
+  "tipo PDF" (filtro explícito).
+- DataTable: se reemplaza jQuery(window).on('load') por jQuery(function(){})
+  (document ready) para garantizar que la inicialización ocurra cuando el
+  DOM está listo.
+- DataTable: se elimina la opción 'layout' del dtConfig, que en algunas
+  configuraciones de DataTables 2.x lanzaba un error y cortaba la
+  inicialización de las tablas siguientes.
+- DataTable: se envuelven las llamadas a new DataTable() en try/catch
+  individual, para que un error en una tabla no afecte a las demás.
+- DataTable: se agrega manejo de error en el fetch del CSV con console.error.
+- DataTable: se corrige el parseo de CRLF (\r\n) en el CSV para no generar
+  filas vacías entre registros.
+
+Versión 2.2.3 — 2026-04-27
+---------------------------
+- Table: el valor por defecto de "Responsiva" cambia de No a Sí.
+- DataTable: se elimina el campo ID del insertor (el shortcode genera
+  un ID único automáticamente con static $counter).
+- DataTable: se elimina el campo de clases del insertor; el PHP usa
+  ahora 'table table-striped mb-5' como clase por defecto.
+- DataTable: se agrega botón "📁 Biblioteca" al campo CSV para
+  seleccionar el archivo directamente desde la biblioteca de medios.
+- Insertor: el manejador de botones de biblioteca de medios se
+  generaliza para leer el título del diálogo y el tipo de archivo
+  desde atributos data- del botón (data-media-title, data-media-type),
+  permitiendo usarlo tanto para PDF como para CSV u otros formatos.
+
+Versión 2.2.2 — 2026-04-27
+---------------------------
+- Insertor: se reemplazan todos los emojis del catálogo por iconos de
+  Font Awesome 6 Free (fa-solid): table-columns, computer-mouse, grip,
+  circle-exclamation, file-pdf, table-list, layer-group, folder-open, table.
+- PHP: se encola Font Awesome 6.5.2 desde cdnjs en las páginas de edición,
+  independiente del plugin FA del frontend, garantizando disponibilidad en admin.
+- CSS: se ajusta tamaño y color de los iconos del catálogo para FA.
+
+Versión 2.2.1 — 2026-04-27
+---------------------------
+- Botón: el buscador de páginas internas se migra de wp-link-search (AJAX)
+  a la REST API de WordPress (/wp/v2/search), más confiable y sin problemas
+  de timing con el nonce. Se pasa restUrl y restNonce via ft2Data usando
+  wp_add_inline_script en el handle 'jquery' (siempre cargado en el admin).
+- Botón: el tamaño por defecto cambia de Normal a 'sm'.
+
+Versión 2.2.0 — 2026-04-27
+---------------------------
+- Botón: el campo URL se reemplaza por un selector de tipo de enlace con
+  tres modos que muestran controles distintos de forma dinámica:
+  · URL externa: campo de texto abierto.
+  · Página interna: buscador con AJAX usando wp-link-search (mismo motor
+    que el buscador de enlaces nativo de WordPress/TinyMCE), con resultados
+    en dropdown y selección directa.
+  · Archivo PDF: campo URL con botón de biblioteca de medios.
+- Se extiende el sistema showWhen para soportar coincidencia exacta de valor
+  (showWhen.value) además de mínimo numérico (showWhen.min).
+- PHP: se pasa ft2Data (nonce + ajaxurl) como variable global JS para
+  autenticar las peticiones AJAX del buscador interno.
+
+Versión 2.1.4 — 2026-04-27
+---------------------------
+- Insertor: se reemplaza editor.insertContent() por window.send_to_editor(),
+  la función nativa de WordPress para insertar contenido desde modales externos.
+  Esto resuelve el problema de inserción fallida al usar un botón fuera del
+  toolbar de TinyMCE, ya que send_to_editor() maneja internamente el foco
+  y la posición del cursor, igual que lo hace el botón Add Font Awesome.
+- Se elimina la lógica de bookmark (getBookmark/moveToBookmark) que quedó
+  obsoleta con este cambio.
+
+Versión 2.1.3 — 2026-04-27
+---------------------------
+- Insertor: se corrige que ningún shortcode se insertaba en el editor tras
+  mover el botón a la barra de medios. Al hacer clic en un botón externo
+  TinyMCE pierde el foco y la posición del cursor. Ahora se guarda un
+  bookmark (editor.selection.getBookmark) al abrir el modal y se restaura
+  (editor.focus + moveToBookmark) justo antes de insertar el contenido.
+
+Versión 2.1.2 — 2026-04-27
+---------------------------
+- PDF: se corrige que el botón "Insertar" no respondía tras seleccionar un
+  archivo de la biblioteca. El error era un conflicto entre el inline style
+  display:flex que quedaba al restaurar el modal y el sistema de clases CSS
+  que usa closeModal(). Ahora se limpia el inline style (display:'') para
+  que la clase ft2-open retome el control de la visibilidad correctamente.
+
+Versión 2.1.1 — 2026-04-27
+---------------------------
+- PDF: se corrige conflicto de z-index entre el modal del insertor y la
+  biblioteca de medios de WordPress. Ahora el modal se oculta al abrir la
+  biblioteca y se restaura al seleccionar un archivo o cerrarla.
+
+Versión 2.1.0 — 2026-04-27
+---------------------------
+- PDF: el campo URL ahora incluye un botón "📁 Biblioteca" que abre el
+  selector de medios de WordPress filtrado a archivos PDF.
+- Al seleccionar un PDF de la biblioteca, la URL se llena automáticamente
+  y actualiza la vista previa del shortcode.
+- PHP: se agrega wp_enqueue_media() para habilitar la API wp.media en el editor.
+
+Versión 2.0.9 — 2026-04-27
+---------------------------
+- Insertor: el botón se movió del toolbar de TinyMCE a la barra de medios
+  (junto a "Añadir medios" y "Add Font Awesome") usando el hook media_buttons.
+- El plugin TinyMCE sigue registrado para manejar la inserción en el editor,
+  exponiendo ft2OpenModal() como función global que llama el botón externo.
+- Se eliminó el estilo de ícono de TinyMCE y se agregó estilo para el
+  nuevo botón en la barra de medios.
+
+Versión 2.0.8 — 2026-04-27
+---------------------------
+- Acordeón: se eliminó el campo ID del insertor ya que el shortcode genera
+  un ID único automáticamente y lo enlaza con los accordion-item internos.
+
+Versión 2.0.7 — 2026-04-27
+---------------------------
+- Insertor: Row, Accordion y Table incluyen mb-5 como valor por defecto
+  en el campo de clases adicionales (xclass).
+
+Versión 2.0.6 — 2026-04-27
+---------------------------
+- Se eliminó la clase FT2_Updater (actualizador personalizado vía update.json).
+- Se adoptó Git Updater (plugin de Andy Fragen) como mecanismo de actualización.
+- Se agregaron los headers GitHub Plugin URI y Primary Branch al bloque del plugin
+  para que Git Updater detecte actualizaciones directamente desde la rama main.
+  Nota: actualizar el valor de GitHub Plugin URI cuando se cree el repositorio.
+
+Versión 2.0.5 — 2026-04-27
+---------------------------
+- Tabs: se eliminó [tab] como shortcode independiente del catálogo.
+- Tabs: se agregó selector de número de pestañas (2 o 3).
+- Tabs: los títulos de cada pestaña se configuran en el formulario del modal;
+  el campo de título 3 aparece dinámicamente al seleccionar 3 pestañas.
+- Tabs: la primera pestaña siempre se genera con active="true"; las demás
+  no incluyen el atributo ya que false es el valor por defecto.
+
+Versión 2.0.4 — 2026-04-27
+---------------------------
+- Acordeón: el primer item ya no agrega collapsed="true" a los items siguientes,
+  ya que es el valor por defecto del shortcode y no es necesario escribirlo.
+
+Versión 2.0.3 — 2026-04-27
+---------------------------
+- Acordeón: se eliminó [accordion-item] como shortcode independiente del catálogo.
+- Acordeón: se agregó selector de número de secciones (1, 2 o 3).
+- Acordeón: los títulos de cada sección se configuran en el formulario del modal;
+  los campos de título 2 y 3 aparecen dinámicamente al seleccionar más secciones.
+- Acordeón: el primer item siempre se genera con collapsed="false" (abierto).
+- Se implementó soporte de showWhen en el renderizador del formulario,
+  permitiendo mostrar/ocultar campos según el valor de otro campo.
+
+Versión 2.0.2 — 2026-04-27
+---------------------------
+- Row: se eliminó [col] como shortcode independiente del catálogo.
+- Row: se agregó selector de número de columnas (2, 3 o 4).
+- Row: el selector de tamaño de columna se actualiza automáticamente
+  (2 → md-6, 3 → md-4, 4 → md-3) pero sigue siendo editable manualmente.
+- Row: el código generado incluye tantos [col] como columnas se hayan seleccionado.
+
+Versión 2.0.1 — 2026-04-27
+---------------------------
+- Insertor: los shortcodes envolventes (row, accordion, tabs y sus hijos)
+  ahora se insertan con cada línea en su propio párrafo en el editor,
+  evitando que el contenido quede amontonado en una sola línea.
+- Row, Accordion, Tabs: se agregó un segundo item por defecto al insertar,
+  para que el editor tenga una estructura mínima de ejemplo.
+- [col], [accordion-item] y [tab] ahora insertan su contenido en líneas separadas.
+
+Versión 2.0.0 — 2026-04-27
+---------------------------
+- Lanzamiento inicial del plugin Funcionalidad Tamaulipas 2.0.
+- Migración y refactorización de todos los shortcodes del plugin original (v1.6.1):
+  row, col, button, button-group, accordion, accordion-item, tabs, tab,
+  alert, pdf, table, datatable.
+- Nueva estructura de archivos: archivo principal, includes/shortcodes.php,
+  admin/shortcode-inserter.js y admin/shortcode-inserter.css.
+- Insertor visual de shortcodes para el Classic Editor (TinyMCE):
+  botón "{ } Shortcode" en la barra de herramientas que abre un modal con
+  catálogo de componentes organizados por categoría, formulario de opciones
+  por shortcode y vista previa del código en tiempo real.
+- Sistema de actualización automática vía GitHub heredado de la versión anterior.

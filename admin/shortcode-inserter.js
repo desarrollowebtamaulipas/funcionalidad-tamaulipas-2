@@ -10,7 +10,7 @@
 				{
 					id: 'row',
 					name: 'Row',
-					icon: '<i class="fa-solid fa-table-columns"></i>',
+					icon: '<span class="dashicons dashicons-columns"></span>',
 					desc: 'Fila Bootstrap',
 					fields: [
 						{
@@ -58,7 +58,7 @@
 				{
 					id: 'button',
 					name: 'Botón',
-					icon: '<i class="fa-solid fa-computer-mouse"></i>',
+					icon: '<span class="dashicons dashicons-button"></span>',
 					desc: 'Botón Bootstrap',
 					fields: [
 						{ id: 'label', label: 'Texto del botón', type: 'text', placeholder: 'Haz clic aquí', required: true },
@@ -106,7 +106,7 @@
 				{
 					id: 'alert',
 					name: 'Alerta',
-					icon: '<i class="fa-solid fa-circle-exclamation"></i>',
+					icon: '<span class="dashicons dashicons-warning"></span>',
 					desc: 'Mensaje de alerta',
 					fields: [
 						{ id: 'mensaje', label: 'Mensaje', type: 'textarea', placeholder: 'Escribe el mensaje de la alerta...', required: true },
@@ -129,7 +129,7 @@
 				{
 					id: 'pdf',
 					name: 'Visor PDF',
-					icon: '<i class="fa-solid fa-file-pdf"></i>',
+					icon: '<span class="dashicons dashicons-pdf"></span>',
 					desc: 'Incrustar un archivo PDF',
 					fields: [
 						{ id: 'url',    label: 'URL del PDF', type: 'url', placeholder: 'https://...', required: true, mediaButton: true },
@@ -143,7 +143,7 @@
 				{
 					id: 'datatable',
 					name: 'DataTable',
-					icon: '<i class="fa-solid fa-table-list"></i>',
+					icon: '<span class="dashicons dashicons-database"></span>',
 					desc: 'Tabla interactiva con búsqueda',
 					fields: [
 						{ id: 'csv', label: 'Archivo CSV (opcional)', type: 'url', placeholder: 'https://... dejar vacío para usar tabla HTML', mediaButton: true, mediaTitle: 'Seleccionar CSV', mediaType: '' }
@@ -164,7 +164,7 @@
 				{
 					id: 'accordion',
 					name: 'Acordeón',
-					icon: '<i class="fa-solid fa-layer-group"></i>',
+					icon: '<span class="dashicons dashicons-list-view"></span>',
 					desc: 'Contenedor de acordeón',
 					fields: [
 						{
@@ -201,7 +201,7 @@
 				{
 					id: 'tabs',
 					name: 'Tabs',
-					icon: '<i class="fa-solid fa-folder-open"></i>',
+					icon: '<span class="dashicons dashicons-index-card"></span>',
 					desc: 'Contenedor de pestañas',
 					fields: [
 						{
@@ -242,7 +242,7 @@
 				{
 					id: 'table',
 					name: 'Tabla',
-					icon: '<i class="fa-solid fa-table"></i>',
+					icon: '<span class="dashicons dashicons-editor-table"></span>',
 					desc: 'Tabla con estilos Bootstrap',
 					fields: [
 						{
@@ -276,6 +276,12 @@
 	function opt(name, value) {
 		if (!value || value === '' || value === 'false' || value === '0') return '';
 		return ' ' + name + '="' + value + '"';
+	}
+	// Los títulos de la REST API traen entidades (&#8211;); se convierten a texto sin interpretar HTML.
+	function textoPlano(s) {
+		var t = document.createElement('textarea');
+		t.innerHTML = s || '';
+		return t.value;
 	}
 	function boolOpt(name, value) {
 		return (value === true || value === 'true' || value === '1') ? ' ' + name + '="true"' : '';
@@ -565,17 +571,27 @@
 						.then(function (data) {
 							results.innerHTML = '';
 							if (!data || !data.length) {
-								results.innerHTML = '<div class="ft2-no-results">Sin resultados para "' + query + '"</div>';
+								var vacio = document.createElement('div');
+								vacio.className = 'ft2-no-results';
+								vacio.textContent = 'Sin resultados para "' + query + '"';
+								results.appendChild(vacio);
 								return;
 							}
 							data.forEach(function (item) {
 								var div = document.createElement('div');
 								div.className = 'ft2-result-item';
-								div.innerHTML = '<span class="ft2-result-title">' + item.title + '</span>'
-								              + '<span class="ft2-result-info">' + (item.subtype || '') + '</span>';
+								// Títulos como texto, nunca como HTML.
+								var titulo = document.createElement('span');
+								titulo.className = 'ft2-result-title';
+								titulo.textContent = textoPlano(item.title);
+								var tipo = document.createElement('span');
+								tipo.className = 'ft2-result-info';
+								tipo.textContent = item.subtype || '';
+								div.appendChild(titulo);
+								div.appendChild(tipo);
 								div.addEventListener('click', function () {
 									hiddenInput.value = item.url;
-									searchInput.value = item.title;
+									searchInput.value = textoPlano(item.title);
 									results.innerHTML = '';
 									hiddenInput.dispatchEvent(new Event('input'));
 								});

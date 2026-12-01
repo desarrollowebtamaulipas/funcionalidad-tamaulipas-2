@@ -1,4 +1,4 @@
-/* FT2 — DataTable initialization */
+/* FT2 — DataTable: tablas con buscador y paginación ([datatable]) */
 jQuery(function ($) {
 	'use strict';
 
@@ -7,11 +7,35 @@ jQuery(function ($) {
 		return;
 	}
 
+	// Textos en español (antes se descargaban de otro servidor en cada visita).
+	var config = {
+		pageLength: 10,
+		pagingType: 'simple_numbers',
+		language: {
+			emptyTable: 'No hay datos en la tabla',
+			info: 'Mostrando _START_ a _END_ de _TOTAL_ registros',
+			infoEmpty: 'Mostrando 0 a 0 de 0 registros',
+			infoFiltered: '(filtrado de _MAX_ registros)',
+			lengthMenu: 'Mostrar _MENU_ registros',
+			loadingRecords: 'Cargando...',
+			search: 'Buscar:',
+			zeroRecords: 'No se encontraron resultados',
+			paginate: { first: 'Primero', last: 'Último', next: 'Siguiente', previous: 'Anterior' },
+			aria: { orderable: 'Ordenar por esta columna', orderableReverse: 'Invertir el orden de esta columna' }
+		}
+	};
+
+	function activar(tabla) {
+		try {
+			$($(tabla).DataTable(config).table().container()).addClass('mb-5');
+		} catch (e) { console.error('FT2 DataTable error:', e); }
+	}
+
+	// CSV con comillas, comas y saltos de línea dentro de las celdas.
 	function parseCSV(text) {
 		var rows = [], row = [], cell = '', inQuotes = false;
 		for (var i = 0; i < text.length; i++) {
-			var ch   = text[i];
-			var next = text[i + 1];
+			var ch = text[i], next = text[i + 1];
 			if (ch === '"' && inQuotes && next === '"') {
 				cell += '"'; i++;
 			} else if (ch === '"') {
@@ -30,42 +54,32 @@ jQuery(function ($) {
 		return rows;
 	}
 
-	var dtConfig = {
-		pageLength: 10,
-		pagingType: 'simple_numbers',
-		language: { url: 'https://cdn.datatables.net/plug-ins/2.0.3/i18n/es-ES.json' }
-	};
+	// Una fila de celdas; el contenido del CSV se pone como texto, nunca como HTML.
+	function fila(celdas, etiqueta) {
+		var tr = document.createElement('tr');
+		celdas.forEach(function (texto) {
+			var td = document.createElement(etiqueta);
+			td.textContent = texto;
+			tr.appendChild(td);
+		});
+		return tr;
+	}
 
-	/* Tablas con CSV */
 	$('table[data-csv]').each(function () {
-		var el = this;
-		fetch($(el).data('csv'))
+		var tabla = this;
+		fetch($(tabla).data('csv'))
 			.then(function (r) { return r.text(); })
 			.then(function (csv) {
-				var rows = parseCSV(csv);
+				var rows = parseCSV(csv.replace(/^﻿/, ''));
 				if (!rows.length) return;
-				var thead = '<thead><tr>' +
-					rows[0].map(function (c) { return '<th>' + c + '</th>'; }).join('') +
-					'</tr></thead>';
-				var tbody = '<tbody>' +
-					rows.slice(1).map(function (r) {
-						return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
-					}).join('') +
-					'</tbody>';
-				$(el).html(thead + tbody);
-				try {
-					var dt = $(el).DataTable(dtConfig);
-					$(dt.table().container()).addClass('mb-5');
-				} catch (e) { console.error('FT2 DataTable (csv) error:', e); }
+				var thead = document.createElement('thead'), tbody = document.createElement('tbody');
+				thead.appendChild(fila(rows[0], 'th'));
+				rows.slice(1).forEach(function (r) { tbody.appendChild(fila(r, 'td')); });
+				$(tabla).empty().append(thead, tbody);
+				activar(tabla);
 			})
 			.catch(function (e) { console.error('FT2 DataTable fetch error:', e); });
 	});
 
-	/* Tablas con HTML manual */
-	$('table[id^="datatable-"]').not('[data-csv]').each(function () {
-		try {
-			var dt = $(this).DataTable(dtConfig);
-			$(dt.table().container()).addClass('mb-5');
-		} catch (e) { console.error('FT2 DataTable error:', e); }
-	});
+	$('table[id^="datatable-"]').not('[data-csv]').each(function () { activar(this); });
 });

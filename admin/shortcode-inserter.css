@@ -105,7 +105,8 @@
 	color: #2563eb;
 }
 .ft2-shortcode-card.ft2-active .ft2-card-icon { color: #1d4ed8; }
-#ft2-form-title i { color: #2563eb; }
+#ft2-form-title .dashicons { color: #2563eb; vertical-align: middle; }
+.ft2-shortcode-card .ft2-card-icon .dashicons { font-size: 18px; width: 18px; height: 18px; }
 .ft2-shortcode-card .ft2-card-info { min-width: 0; }
 .ft2-shortcode-card .ft2-card-name {
 	font-size: 13px;

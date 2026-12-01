@@ -1,6 +1,45 @@
 Funcionalidad Tamaulipas 2.0 — Changelog
 ========================================
 
+Versión 2.3.0 — 2026-12-01
+---------------------------
+- A partir de esta versión el plugin lo mantiene el Departamento de
+  Maquetación y Desarrollo Digital. Las versiones anteriores las hizo el
+  Departamento de Diseño de Interfaces Gráficas.
+- Shortcodes: ya no vuelven a aplicar el filtro 'the_content' dentro de
+  cada [row], [col], [accordion], [accordion-item] y [table]. WordPress ya
+  lo aplica a toda la entrada; repetirlo corría el filtro completo una vez
+  por elemento y podía duplicar lo que otros plugins agregan al contenido.
+  En su lugar, ft2_contenido() quita los <p>, </p> y <br /> sueltos que
+  WordPress deja pegados a las etiquetas de bloque (lo único que ese filtro
+  arreglaba). En las 373 páginas de municipios que usan los shortcodes
+  quedan 95 </p> sueltos menos (párrafos vacíos) y ninguno nuevo.
+- Títulos de acordeón y tabs con wptexturize, como se veían antes
+  (guion largo, comillas tipográficas).
+- Código: ayudantes comunes (ft2_contenido, ft2_clases, ft2_si, ft2_id,
+  ft2_marcar_tablas) en lugar de repetir la misma lógica en cada shortcode.
+- Acordeón, tabs y datatable: identificadores con contador (accordion-1,
+  ft2-acc-1…) en lugar de uniqid(); el HTML sale igual en cada carga.
+  [accordion-item] fuera de un [accordion] ya no pone data-bs-parent="#"
+  (selector inválido). Con acordeones anidados, los elementos que siguen
+  al acordeón interno conservan su acordeón padre.
+- Tabs: si varias tienen active="true" se abre solo la primera (antes
+  quedaban dos pestañas abiertas a la vez).
+- Table y DataTable: si la tabla ya tiene class, se juntan las clases en
+  lugar de agregar un segundo atributo class (que el navegador ignoraba).
+- Table: striped, bordered, hover, small y responsive solo se activan con
+  "true", "1" o "yes" (antes también con "false").
+- DataTable: el contenido del CSV se inserta como texto (antes como HTML).
+  Los textos en español van en el script, sin descargar el archivo de idioma.
+- PDF: el navegador muestra el PDF directamente (<iframe loading="lazy">)
+  con un botón «Abrir el PDF»; ya no se usa el visor de Google Docs. Si el
+  archivo no es PDF (Word, Excel) solo sale «Descargar el documento». Va en
+  <span> para que no rompa el párrafo cuando el shortcode queda dentro de <p>.
+- Insertor: iconos con Dashicons de WordPress; ya no carga Font Awesome
+  desde cdnjs. Los resultados del buscador se muestran como texto.
+- Se agrega Requires PHP 7.4. Se quita la carpeta .nova (configuración del
+  editor).
+
 Versión 2.2.8 — 2026-04-27
 ---------------------------
 - Insertor: se oculta temporalmente el shortcode Grupo de Botones

@@ -4,7 +4,7 @@ Plugin Name:  Gobierno de Tamaulipas | Funcionalidad Tamaulipas 2.0
 Plugin URI:   http://www.tamaulipas.gob.mx
 Description:  Catálogo de shortcodes Bootstrap 5 con insertor visual para el editor clásico — Gobierno de Tamaulipas
 Author:       Departamento de Maquetación y Desarrollo Digital
-Version:      2.3.0
+Version:      2.3.1
 Requires at least: 5.9
 Requires PHP: 7.4
 GitHub Plugin URI: desarrollowebtamaulipas/funcionalidad-tamaulipas-2
@@ -13,7 +13,7 @@ Primary Branch: main
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'FT2_VERSION',    '2.3.0' );
+define( 'FT2_VERSION',    '2.3.1' );
 define( 'FT2_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FT2_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 

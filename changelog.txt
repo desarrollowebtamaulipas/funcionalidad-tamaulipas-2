@@ -1,6 +1,19 @@
 Funcionalidad Tamaulipas 2.0 — Changelog
 ========================================
 
+Versión 2.3.1 — 2026-12-02
+---------------------------
+- Acordeón: un [accordion] vacío (uno de más que quedó al copiar y pegar,
+  sin contenido) ya no se pinta. Dejaba un hueco con margen entre los
+  elementos y les quitaba el borde (Nuevo Morelos, Casas, San Nicolás,
+  Soto la Marina).
+- Acordeón: si varios elementos del mismo acordeón traen collapsed="false",
+  solo se abre el primero. Antes salían dos abiertos y, al abrir otro,
+  Bootstrap los cerraba y parecía un error (Nuevo Morelos, Aldama,
+  Camargo, Mainero, Palmillas, Soto la Marina). Cada [accordion] cuenta
+  aparte aunque dos repitan el mismo id. Los elementos fuera de un
+  [accordion] no cambian.
+
 Versión 2.3.0 — 2026-12-01
 ---------------------------
 - A partir de esta versión el plugin lo mantiene el Departamento de

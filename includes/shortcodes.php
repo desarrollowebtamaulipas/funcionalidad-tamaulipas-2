@@ -56,15 +56,26 @@ function ft2_id( $prefijo ) {
 	return $prefijo . '-' . $n[ $prefijo ];
 }
 
-/** Acordeón en curso, para los [accordion-item]. ft2_acordeon( 'id' ) entra, ft2_acordeon( null ) sale, ft2_acordeon() consulta. */
+/**
+ * Acordeón en curso, para los [accordion-item].
+ * ft2_acordeon( 'id' ) entra, ft2_acordeon( null ) sale, ft2_acordeon() devuelve su id ('' si no hay).
+ * ft2_acordeon( true ) marca que ya tiene un elemento abierto y devuelve si ya lo tenía.
+ * Cada [accordion] lleva su propia marca aunque dos repitan el mismo id.
+ */
 function ft2_acordeon( $id = false ) {
 	static $pila = array();
+	$tope = count( $pila ) - 1;
 	if ( is_string( $id ) ) {
-		$pila[] = $id;
+		$pila[] = array( 'id' => $id, 'abierto' => false );
 	} elseif ( null === $id ) {
 		array_pop( $pila );
+	} elseif ( true === $id ) {
+		if ( $tope < 0 ) return false;
+		$ya = $pila[ $tope ]['abierto'];
+		$pila[ $tope ]['abierto'] = true;
+		return $ya;
 	}
-	return $pila ? end( $pila ) : '';
+	return $pila ? $pila[ count( $pila ) - 1 ]['id'] : '';
 }
 
 /**
@@ -154,6 +165,10 @@ add_shortcode( 'button-group', 'ft2_button_group_shortcode' );
 // ══════════════════════════════════════════════════════════════════════════════
 
 function ft2_accordion_shortcode( $atts, $content = null ) {
+	// Un [accordion] sin contenido (por ejemplo, uno de más que quedó al copiar y pegar)
+	// solo dejaría un hueco con margen que corta el borde de los elementos. No se pinta.
+	if ( '' === trim( (string) $content ) ) return '';
+
 	$atts = shortcode_atts( array( 'id' => '', 'xclass' => '' ), $atts, 'accordion' );
 	$id   = '' !== $atts['id'] ? $atts['id'] : ft2_id( 'accordion' );
 
@@ -173,6 +188,12 @@ function ft2_accordion_item_shortcode( $atts, $content = null ) {
 	$id      = ft2_id( 'ft2-acc' );
 	$cerrado = ft2_si( $atts['collapsed'] );
 	$padre   = ft2_acordeon();
+
+	// En un acordeón solo puede haber uno abierto: si varios traen collapsed="false",
+	// se abre el primero (si no, al abrir otro se cierran y parece que fallan).
+	if ( '' !== $padre && ! $cerrado ) {
+		$cerrado = ft2_acordeon( true );
+	}
 
 	return '<div class="accordion-item">'
 	     . '<h2 class="accordion-header" id="heading-' . $id . '">'
